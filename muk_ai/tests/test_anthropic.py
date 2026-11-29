@@ -10,10 +10,17 @@ import requests
 from odoo.exceptions import UserError
 from odoo.tools import mute_logger
 
-from odoo.addons.muk_ai.providers.anthropic import AnthropicProvider
+from odoo.addons.muk_ai.providers.anthropic import (
+    THINKING_BLOCK_BINDING,
+    AnthropicProvider,
+)
 from odoo.addons.muk_ai.tests.common import AITestCommon
 
-ADAPTIVE = {'type': 'adaptive', 'display': 'summarized'}
+ADAPTIVE = {
+    'type': 'adaptive',
+    'display': 'summarized',
+    'block_binding': THINKING_BLOCK_BINDING,
+}
 
 
 class TestAiAnthropicProvider(AITestCommon):
