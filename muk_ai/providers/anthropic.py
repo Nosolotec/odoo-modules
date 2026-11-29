@@ -13,6 +13,13 @@ ANTHROPIC_VERSION = '2023-06-01'
 WEB_SEARCH_TOOL_TYPE = 'web_search_20250305'
 CODE_EXECUTION_TOOL_TYPE = 'code_execution_20250825'
 
+# Deferred tool loading rewrites the <available_tools> prompt block and grows
+# the tools list as a conversation advances, so replayed thinking blocks no
+# longer match the prefix they were signed against. Let the API drop those
+# blocks instead of rejecting the whole request.
+THINKING_BINDING_BETA = 'thinking-binding-controls-2026-08-01'
+THINKING_BLOCK_BINDING = {'prefix_mismatch_behavior': 'drop_block'}
+
 THINKING_MODEL_TOKENS = (
     'fable-5',
     'opus-5',
@@ -49,6 +56,7 @@ class AnthropicProvider(ProviderBase):
         return {
             'x-api-key': self.api_key,
             'anthropic-version': ANTHROPIC_VERSION,
+            'anthropic-beta': THINKING_BINDING_BETA,
             'Content-Type': 'application/json',
         }
 
@@ -78,7 +86,11 @@ class AnthropicProvider(ProviderBase):
         }
         output = {}
         if self._supports_thinking(model):
-            body['thinking'] = {'type': 'adaptive', 'display': 'summarized'}
+            body['thinking'] = {
+                'type': 'adaptive',
+                'display': 'summarized',
+                'block_binding': THINKING_BLOCK_BINDING,
+            }
             if effort := (extra or {}).get('reasoning_effort'):
                 output['effort'] = 'low' if effort == 'minimal' else effort
         if text_schema and caching:

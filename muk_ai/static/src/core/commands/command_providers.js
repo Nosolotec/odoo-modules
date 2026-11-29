@@ -17,7 +17,7 @@ async function openChat(env, sessionId) {
 }
 
 providerRegistry.add('muk_ai_sessions', {
-    namespace: '?',
+    namespace: '!',
     async provide(env, options) {
         const needle = (options.searchValue || '').trim();
         const domain = [...chatLists.domain];
